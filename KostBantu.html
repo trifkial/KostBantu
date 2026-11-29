@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KostBantu — Platform Pencarian Kost Kampus Terpercaya</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    /* Custom scrollbar for sleek look */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-600 selection:text-white">
+
+  <!-- Toast / Message Box Container (Replaces alert() completely) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+  <!-- NAVBAR & MODE SWITCHER -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 md:h-20">
+        <!-- Brand Logo -->
+        <a href="#beranda" onclick="switchTab('pencari')" class="flex items-center gap-3 group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shadow-md shadow-emerald-600/20 group-hover:scale-105 transition-transform">
+            <i class="fa-solid fa-house-chimney-user text-lg"></i>
+          </div>
+          <div>
+            <span class="font-display font-extrabold text-xl tracking-tight text-slate-900">Kost<span class="text-emerald-600">Bantu</span></span>
+            <span class="hidden sm:block text-[11px] font-medium text-slate-500 -mt-1">Platform Kost Kampus</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden md:flex items-center gap-1 lg:gap-2 bg-slate-100 p-1.5 rounded-xl border border-slate-200/80">
+          <button id="nav-pencari" onclick="switchTab('pencari')" class="nav-tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm">
+            <i class="fa-solid fa-magnifying-glass mr-1.5"></i>Cari Kost
+          </button>
+          <button id="nav-mitra" onclick="switchTab('mitra')" class="nav-tab-btn px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all">
+            <i class="fa-solid fa-chart-line mr-1.5"></i>Dashboard Mitra Pro
+          </button>
+          <button id="nav-bmc" onclick="switchTab('bmc')" class="nav-tab-btn px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all">
+            <i class="fa-solid fa-diagram-project mr-1.5"></i>Arsitektur BMC
+          </button>
+        </nav>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button onclick="openFavoriteModal()" class="relative p-2.5 rounded-xl border border-slate-200 text-slate-600 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Kost Tersimpan">
+            <i class="fa-regular fa-heart text-lg"></i>
+            <span id="fav-badge" class="hidden absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-600 text-white text-[11px] font-bold flex items-center justify-center">0</span>
+          </button>
+          <button onclick="switchTab('mitra'); document.getElementById('form-tambah-kost').scrollIntoView({behavior:'smooth'})" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center gap-2">
+            <i class="fa-solid fa-crown"></i>
+            <span>Daftar Mitra Pro</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Bar -->
+      <div class="flex md:hidden items-center justify-between gap-1 pb-3 overflow-x-auto">
+        <button id="mob-nav-pencari" onclick="switchTab('pencari')" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-emerald-600 text-white text-center whitespace-nowrap">
+          Cari Kost
+        </button>
+        <button id="mob-nav-mitra" onclick="switchTab('mitra')" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 text-center whitespace-nowrap">
+          Mitra Pro &amp; Analitik
+        </button>
+        <button id="mob-nav-bmc" onclick="switchTab('bmc')" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 text-center whitespace-nowrap">
+          BMC Kelompok 2
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: PENCARI KOST (HERO, ALGORITMA REKOMENDASI & KATALOG KOST)     -->
+  <!-- ===================================================================== -->
+  <main id="view-pencari" class="block">
+    <!-- Hero Section -->
+    <section id="beranda" class="relative bg-slate-900 text-white overflow-hidden">
+      <!-- Decorative Background Gradient -->
+      <div class="absolute inset-0 bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 opacity-95"></div>
+      <div class="absolute -top-24 -right-24 w-96 h-96 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-5">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold tracking-wide uppercase">
+              <i class="fa-solid fa-circle-check text-emerald-400"></i>
+              <span>Tervalidasi Komunitas Mahasiswa &amp; Kampus</span>
+            </div>
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+              Temukan Kost Sesuai <span class="text-emerald-400">Lokasi, Fasilitas</span> &amp; <span class="text-amber-400">Budget</span> Kampus.
+            </h1>
+            <p class="text-slate-300 text-base sm:text-lg max-w-2xl leading-relaxed">
+              Tanpa survei fisik yang melelahkan. Dapatkan rekomendasi kost terpercaya lengkap dengan ulasan penghuni asli, harga transparan, dan lencana Mitra Pro terverifikasi.
+            </p>
+
+            <!-- Quick Search Bar -->
+            <div class="bg-white p-2.5 rounded-2xl shadow-xl border border-slate-200/20 flex flex-col sm:flex-row gap-2 max-w-2xl">
+              <div class="flex-1 flex items-center gap-3 px-3 py-2 bg-slate-50 rounded-xl border border-slate-200">
+                <i class="fa-solid fa-location-dot text-emerald-600"></i>
+                <input id="search-input" type="text" oninput="applyFilters()" placeholder="Cari nama kost, Jl. Kalimantan, Mastrip, Jawa..." class="w-full bg-transparent text-slate-900 placeholder-slate-400 text-sm focus:outline-none" />
+              </div>
+              <select id="area-select" onchange="applyFilters()" class="px-3.5 py-2.5 bg-slate-50 rounded-xl border border-slate-200 text-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="Semua">Semua Area Kampus</option>
+                <option value="Kalimantan">Area Jl. Kalimantan</option>
+                <option value="Mastrip">Area Jl. Mastrip</option>
+                <option value="Jawa">Area Jl. Jawa</option>
+                <option value="Sumatra">Area Jl. Sumatra</option>
+              </select>
+              <button onclick="document.getElementById('katalog-section').scrollIntoView({behavior:'smooth'})" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-colors shadow-md shadow-emerald-600/20 whitespace-nowrap">
+                Cari Kost
+              </button>
+            </div>
+
+            <!-- Trust Stats -->
+            <div class="pt-2 flex flex-wrap items-center gap-6 text-xs sm:text-sm text-slate-300">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span><strong class="text-white">100%</strong> Harga Transparan</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span><strong class="text-white">Verified Badge</strong> Mitra Pro</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                <span><strong class="text-white">Ulasan Asli</strong> Anak Kost</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hero Highlight Card (Spotlight Pro Promo) -->
+          <div class="lg:col-span-5">
+            <div class="bg-slate-800/80 backdrop-blur-md border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold flex items-center gap-1.5">
+                  <i class="fa-solid fa-bolt"></i> SPOTLIGHT MITRA PRO
+                </span>
+                <span class="text-xs text-slate-400">Rekomendasi Teratas</span>
+              </div>
+              <div class="relative h-44 rounded-xl overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80" onerror="this.src='https://placehold.co/800x400/0f172a/10b981?text=Kost+Griya+Kalimantan+Pro'" alt="Kost Putri Griya Kalimantan Pro" class="w-full h-full object-cover" />
+                <div class="absolute bottom-3 left-3 bg-slate-900/85 backdrop-blur-sm px-3 py-1 rounded-lg text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+                  <i class="fa-solid fa-circle-check"></i> Verified Kost • 250m ke Kampus
+                </div>
+              </div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="font-bold text-lg text-white">Kost Putri Griya Kalimantan Pro</h3>
+                  <p class="text-xs text-slate-400"><i class="fa-solid fa-location-dot text-emerald-400 mr-1"></i>Jl. Kalimantan No. 42, Area Kampus</p>
+                </div>
+                <div class="text-right">
+                  <p class="text-amber-400 font-extrabold text-lg">Rp 850rb<span class="text-xs font-normal text-slate-400">/bln</span></p>
+                  <p class="text-xs text-slate-300"><i class="fa-solid fa-star text-amber-400"></i> 4.9 (38 ulasan)</p>
+                </div>
+              </div>
+              <button onclick="openKostDetail(1)" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-emerald-600 text-white font-semibold text-sm transition-colors border border-white/10">
+                Lihat Detail &amp; Ulasan Penghuni
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Filter & Recommendation Engine Section -->
+    <section id="katalog-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- LEFT SIDEBAR: MULTI-CRITERIA FILTERS -->
+        <aside class="lg:col-span-3 space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-6 sticky top-24">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h2 class="font-bold text-base text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-sliders text-emerald-600"></i> Filter Pencarian
+              </h2>
+              <button onclick="resetFilters()" class="text-xs font-semibold text-emerald-600 hover:underline">Reset</button>
+            </div>
+
+            <!-- Verified Pro Toggle -->
+            <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200/80 flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                  <i class="fa-solid fa-circle-check text-emerald-600"></i> Mitra Pro Terverifikasi
+                </p>
+                <p class="text-[11px] text-slate-600">Kost tervalidasi tim KostBantu</p>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input id="filter-verified" type="checkbox" onchange="applyFilters()" class="sr-only peer" />
+                <div class="w-10 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
+              </label>
+            </div>
+
+            <!-- Kategori Penghuni -->
+            <div class="space-y-2.5">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">Kategori Penghuni</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="setGenderFilter('Semua')" class="gender-btn active-gender py-2 px-3 rounded-xl text-xs font-bold border border-emerald-600 bg-emerald-50 text-emerald-700 transition-all">Semua</button>
+                <button type="button" onclick="setGenderFilter('Putra')" class="gender-btn py-2 px-3 rounded-xl text-xs font-semibold border border-slate-200 text-slate-600 hover:bg-slate-50 transition-all">Putra</button>
+                <button type="button" onclick="setGenderFilter('Putri')" class="gender-btn py-2 px-3 rounded-xl text-xs font-semibold border border-slate-200 text-slate-600 hover:bg-slate-50 transition-all">Putri</button>
+                <button type="button" onclick="setGenderFilter('Campur')" class="gender-btn py-2 px-3 rounded-xl text-xs font-semibold border border-slate-200 text-slate-600 hover:bg-slate-50 transition-all">Campur</button>
+              </div>
+            </div>
+
+            <!-- Rentang Budget -->
+            <div class="space-y-2.5">
+              <div class="flex justify-between items-center">
+                <label for="budget-slider" class="text-xs font-bold uppercase tracking-wider text-slate-500">Maksimal Budget</label>
+                <span id="budget-label" class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">Rp 1.500.000</span>
+              </div>
+              <input id="budget-slider" type="range" min="450000" max="1500000" step="50000" value="1500000" oninput="updateBudgetLabel(this.value); applyFilters()" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600" />
+              <div class="flex justify-between text-[11px] text-slate-400 font-medium">
+                <span>Rp 450rb</span>
+                <span>Rp 1 Jt</span>
+                <span>Rp 1,5 Jt</span>
+              </div>
+            </div>
+
+            <!-- Fasilitas Utama -->
+            <div class="space-y-2.5">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">Fasilitas Wajib</label>
+              <div class="space-y-2 text-xs text-slate-700 font-medium">
+                <label class="flex items-center gap-2.5 cursor-pointer hover:text-emerald-700">
+                  <input type="checkbox" value="WiFi Kencang" onchange="applyFilters()" class="facility-checkbox rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4" />
+                  <span>WiFi Kencang</span>
+                </label>
+                <label class="flex items-center gap-2.5 cursor-pointer hover:text-emerald-700">
+                  <input type="checkbox" value="KM Dalam" onchange="applyFilters()" class="facility-checkbox rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4" />
+                  <span>Kamar Mandi Dalam</span>
+                </label>
+                <label class="flex items-center gap-2.5 cursor-pointer hover:text-emerald-700">
+                  <input type="checkbox" value="AC" onchange="applyFilters()" class="facility-checkbox rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4" />
+                  <span>Pendingin Ruangan (AC)</span>
+                </label>
+                <label class="flex items-center gap-2.5 cursor-pointer hover:text-emerald-700">
+                  <input type="checkbox" value="Parkir Motor" onchange="applyFilters()" class="facility-checkbox rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4" />
+                  <span>Parkir Motor Aman</span>
+                </label>
+                <label class="flex items-center gap-2.5 cursor-pointer hover:text-emerald-700">
+                  <input type="checkbox" value="Dapur Bersama" onchange="applyFilters()" class="facility-checkbox rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4" />
+                  <span>Dapur Bersama</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- RIGHT CONTENT: RECOMMENDATION ALGORITHM SORTING & KOST CARDS -->
+        <div class="lg:col-span-9 space-y-6">
+          <!-- Sorting & Result Header -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+            <div>
+              <h2 class="font-bold text-lg text-slate-900">
+                Menampilkan <span id="result-count" class="text-emerald-600">6</span> Kost Sekitar Kampus
+              </h2>
+              <p class="text-xs text-slate-500">Diurutkan berdasarkan Algoritma Rekomendasi KostBantu</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="sort-select" class="text-xs font-semibold text-slate-500 whitespace-nowrap">Urutkan:</label>
+              <select id="sort-select" onchange="applyFilters()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="rekomendasi">Rekomendasi Terbaik (Spotlight Pro)</option>
+                <option value="harga-asc">Harga Termurah</option>
+                <option value="rating-desc">Rating &amp; Ulasan Tertinggi</option>
+                <option value="jarak-asc">Jarak Terdekat ke Kampus</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- B2B Advertising Banner (Monetization Stream from BMC) -->
+          <div class="rounded-2xl bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-400 p-4 sm:px-6 text-slate-950 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+            <div class="flex items-center gap-3.5">
+              <div class="w-11 h-11 rounded-xl bg-slate-950 text-amber-400 flex items-center justify-center text-lg shrink-0">
+                <i class="fa-solid fa-bullhorn"></i>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-950 text-white">B2B Spotlight Promo</span>
+                  <span class="text-xs font-bold text-slate-800">Mitra Kampus</span>
+                </div>
+                <p class="font-bold text-sm sm:text-base mt-0.5">Punya Kost Kosong di Sekitar Kampus? Aktifkan Akun Mitra Pro &amp; Raih Posisi Teratas!</p>
+              </div>
+            </div>
+            <button onclick="switchTab('mitra')" class="px-4 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-white text-xs font-bold whitespace-nowrap transition-colors">
+              Coba Simulasi Mitra &rarr;
+            </button>
+          </div>
+
+          <!-- Kost Grid Container -->
+          <div id="kost-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Rendered dynamically via JavaScript -->
+          </div>
+
+          <!-- Empty State -->
+          <div id="empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-3">
+            <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center text-2xl mx-auto">
+              <i class="fa-solid fa-house-circle-xmark"></i>
+            </div>
+            <h3 class="font-bold text-lg text-slate-900">Tidak ada kost yang sesuai filter</h3>
+            <p class="text-sm text-slate-500 max-w-md mx-auto">Coba naikkan batas maksimal budget atau kurangi pilihan fasilitas wajib untuk melihat lebih banyak pilihan kost.</p>
+            <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 transition-colors">
+              Reset Semua Filter
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: DASHBOARD MITRA PRO & ANALITIK PENGUNJUNG (B2B VALUE PROP)    -->
+  <!-- ===================================================================== -->
+  <section id="view-mitra" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+    <!-- Top Header & Account Tier Simulator -->
+    <div class="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+      <div class="space-y-2 max-w-2xl">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold uppercase tracking-wider">
+          <i class="fa-solid fa-crown"></i> Portal Pemilik Kost (B2B Value Proposition)
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold">Dashboard Analitik &amp; Promosi Mitra KostBantu</h2>
+        <p class="text-slate-300 text-sm sm:text-base">
+          Tingkatkan okupansi kamar kost Anda dengan fitur <strong>Verified Badge</strong>, <strong>Spotlight Placement</strong>, dan <strong>Analitik Kunjungan Mendalam</strong>.
+        </p>
+      </div>
+
+      <!-- Interactive Plan Switcher (Reguler vs Mitra Pro) -->
+      <div class="bg-slate-800 p-4 rounded-2xl border border-slate-700 w-full lg:w-auto space-y-3">
+        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Simulasi Status Akun Mitra:</p>
+        <div class="flex items-center gap-2">
+          <button id="btn-tier-reguler" onclick="setMitraTier('reguler')" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold bg-slate-700 text-slate-300 transition-all">
+            Akun Reguler (Gratis)
+          </button>
+          <button id="btn-tier-pro" onclick="setMitraTier('pro')" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 shadow-md transition-all">
+            <i class="fa-solid fa-crown mr-1"></i> Akun Mitra Pro
+          </button>
+        </div>
+        <p id="tier-status-desc" class="text-xs text-emerald-400 font-medium">
+          <i class="fa-solid fa-circle-check mr-1"></i> Aktif: Verified Badge + Spotlight Posisi Teratas + Analitik Mendalam
+        </p>
+      </div>
+    </div>
+
+    <!-- KPI Metrics Row -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-bold uppercase mb-2">
+          <span>Total Kunjungan Profil</span>
+          <i class="fa-solid fa-eye text-emerald-600 text-base"></i>
+        </div>
+        <p id="kpi-views" class="text-3xl font-extrabold text-slate-900">1.482</p>
+        <p id="kpi-views-sub" class="text-xs text-emerald-600 font-semibold mt-1">+240% berkat Spotlight Pro</p>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-bold uppercase mb-2">
+          <span>Klik Hubungi WhatsApp</span>
+          <i class="fa-brands fa-whatsapp text-emerald-600 text-base"></i>
+        </div>
+        <p id="kpi-clicks" class="text-3xl font-extrabold text-slate-900">94</p>
+        <p id="kpi-clicks-sub" class="text-xs text-slate-500 font-medium mt-1">Konversi calon penghuni 6,3%</p>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-bold uppercase mb-2">
+          <span>Peringkat Pencarian</span>
+          <i class="fa-solid fa-ranking-star text-amber-500 text-base"></i>
+        </div>
+        <p id="kpi-rank" class="text-3xl font-extrabold text-amber-600">#1 Teratas</p>
+        <p id="kpi-rank-sub" class="text-xs text-slate-500 font-medium mt-1">Prioritas algoritma rekomendasi</p>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-bold uppercase mb-2">
+          <span>Status Verifikasi</span>
+          <i class="fa-solid fa-shield-check text-sky-600 text-base"></i>
+        </div>
+        <p id="kpi-badge" class="text-2xl font-extrabold text-emerald-700">Verified Pro</p>
+        <p id="kpi-badge-sub" class="text-xs text-slate-500 font-medium mt-1">Meningkatkan kepercayaan 3x lipat</p>
+      </div>
+    </div>
+
+    <!-- Analytics Chart + Add New Kost Property Form -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <!-- Visitor Analytics Chart (7 Days) -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-lg text-slate-900">Analitik Kunjungan Mahasiswa (7 Hari Terakhir)</h3>
+            <p class="text-xs text-slate-500">Perbandingan trafik organik vs. boost Spotlight Mitra Pro</p>
+          </div>
+          <span class="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold">Update Real-time</span>
+        </div>
+
+        <!-- Bar Chart Visualization -->
+        <div id="analytics-bars" class="grid grid-cols-7 gap-3 items-end h-52 pt-6 px-2 border-b border-slate-200">
+          <!-- Filled by JS based on tier -->
+        </div>
+        <div class="grid grid-cols-7 gap-3 text-center text-xs font-bold text-slate-500">
+          <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
+        </div>
+
+        <!-- Subscription & B2B Pricing Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <p class="text-xs font-bold text-emerald-700 uppercase">Langganan Mitra Pro</p>
+            <p class="text-xl font-extrabold text-slate-900 mt-1">Rp 99.000 <span class="text-xs font-normal text-slate-500">/bulan</span></p>
+            <p class="text-xs text-slate-600 mt-1">Verified badge, posisi teratas, &amp; akses data analitik pengunjung.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200">
+            <p class="text-xs font-bold text-amber-800 uppercase">Iklan Berbayar (B2B Ads)</p>
+            <p class="text-xl font-extrabold text-slate-900 mt-1">Rp 150.000 <span class="text-xs font-normal text-slate-500">/kampanye</span></p>
+            <p class="text-xs text-slate-600 mt-1">Banner spotlight khusus saat musim penerimaan mahasiswa baru.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Tambah Properti Kost Baru (Live Catalog Integration) -->
+      <div id="form-tambah-kost" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="border-b border-slate-100 pb-3">
+          <h3 class="font-bold text-lg text-slate-900">Daftarkan Kost ke Platform</h3>
+          <p class="text-xs text-slate-500">Simulasi penambahan mitra kost baru langsung ke katalog pencarian.</p>
+        </div>
+
+        <form onsubmit="handleAddKost(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Kost</label>
+            <input id="new-kost-name" type="text" required placeholder="Contoh: Kost Putra Cendekia Pro" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Area Kampus</label>
+              <select id="new-kost-area" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="Kalimantan">Jl. Kalimantan</option>
+                <option value="Mastrip">Jl. Mastrip</option>
+                <option value="Jawa">Jl. Jawa</option>
+                <option value="Sumatra">Jl. Sumatra</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label>
+              <select id="new-kost-gender" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="Putra">Putra</option>
+                <option value="Putri">Putri</option>
+                <option value="Campur">Campur</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Harga / Bulan (Rp)</label>
+              <input id="new-kost-price" type="number" min="300000" max="3000000" step="50000" required value="750000" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Jarak ke Kampus (m)</label>
+              <input id="new-kost-distance" type="number" min="50" max="5000" required value="300" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+          <div class="flex items-center gap-2 pt-1">
+            <input id="new-kost-pro" type="checkbox" checked class="w-4 h-4 rounded text-amber-500 focus:ring-amber-500" />
+            <label for="new-kost-pro" class="text-xs font-bold text-slate-800">Aktifkan Paket Mitra Pro (Verified Badge &amp; Spotlight)</label>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition-colors">
+            <i class="fa-solid fa-plus mr-1.5"></i> Publikasikan Kost Sekarang
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 3: ARSITEKTUR BISNIS (BMC 9 BLOK & TIM KELOMPOK 2)               -->
+  <!-- ===================================================================== -->
+  <section id="view-bmc" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-6">
+      <div>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600">Model Bisnis Digital • Kelompok 2</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Business Model Canvas (BMC) — KostBantu</h2>
+        <p class="text-sm text-slate-600 mt-1">
+          Platform digital yang menghubungkan pencari kost mahasiswa/pekerja dengan pemilik kost melalui rekomendasi terpercaya dan fitur Mitra Pro.
+        </p>
+      </div>
+      <div class="bg-white px-4 py-3 rounded-xl border border-slate-200 text-xs space-y-1 shrink-0">
+        <p class="font-bold text-slate-900">Disusun Oleh Kelompok 2:</p>
+        <p class="text-slate-600">• Tino Rifki Andrian Laksmana (242410102003)</p>
+        <p class="text-slate-600">• Afarel Fitriano Aditya Putra (242410102092)</p>
+      </div>
+    </div>
+
+    <!-- 9-Block Responsive BMC Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+      <!-- 1. Key Partnerships -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <div class="flex items-center gap-2 text-rose-600 font-bold text-sm">
+          <i class="fa-solid fa-handshake"></i>
+          <h3>Key Partnerships</h3>
+        </div>
+        <ul class="text-xs text-slate-700 space-y-1.5 list-disc pl-4">
+          <li>Pemilik kost / rumah kontrakan</li>
+          <li>Kampus / universitas</li>
+          <li>Pihak media partner &amp; sponsor</li>
+          <li>Penyedia infrastruktur teknologi IT</li>
+          <li>Komunitas &amp; organisasi mahasiswa</li>
+          <li>Influencer kampus</li>
+        </ul>
+      </div>
+
+      <!-- 2. Key Activities & Key Resources -->
+      <div class="space-y-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center gap-2 text-violet-600 font-bold text-sm">
+            <i class="fa-solid fa-list-check"></i>
+            <h3>Key Activities</h3>
+          </div>
+          <ul class="text-xs text-slate-700 space-y-1.5 list-disc pl-4">
+            <li>Building Website / App</li>
+            <li>Social media marketing</li>
+            <li>Kerja sama &amp; partnership</li>
+            <li>Monitoring aktivitas</li>
+            <li>Maintenance platform</li>
+          </ul>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center gap-2 text-emerald-600 font-bold text-sm">
+            <i class="fa-solid fa-server"></i>
+            <h3>Key Resources</h3>
+          </div>
+          <ul class="text-xs text-slate-700 space-y-1.5 list-disc pl-4">
+            <li>Website/App &amp; Server</li>
+            <li>Database kost &amp; Data</li>
+            <li>Algoritma rekomendasi</li>
+            <li>Tim pengembang &amp; marketing</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 3. Value Propositions -->
+      <div class="bg-emerald-50/80 p-5 rounded-2xl border border-emerald-200 shadow-sm space-y-3">
+        <div class="flex items-center gap-2 text-emerald-800 font-bold text-sm">
+          <i class="fa-solid fa-gift"></i>
+          <h3>Value Propositions</h3>
+        </div>
+        <ul class="text-xs text-emerald-950 space-y-2 list-disc pl-4">
+          <li><strong>Pengguna:</strong> Menemukan kost sesuai lokasi &amp; budget</li>
+          <li><strong>Pengguna:</strong> Sistem ulasan &amp; rating terpercaya</li>
+          <li><strong>Pengguna:</strong> Rekomendasi kost tervalidasi</li>
+          <li><strong>Mitra:</strong> Visibilitas promosi kost</li>
+          <li><strong>Mitra:</strong> Fitur analitik pengunjung</li>
+          <li><strong>Mitra Pro:</strong> Verified badge &amp; spotlight placement</li>
+        </ul>
+      </div>
+
+      <!-- 4. Customer Relationships & Channels -->
+      <div class="space-y-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center gap-2 text-sky-600 font-bold text-sm">
+            <i class="fa-solid fa-heart"></i>
+            <h3>Customer Relationships</h3>
+          </div>
+          <ul class="text-xs text-slate-700 space-y-1.5 list-disc pl-4">
+            <li><strong>Pengguna:</strong> Sistem ulasan / rating</li>
+            <li><strong>Pengguna:</strong> Konten promosi interaktif</li>
+            <li><strong>Mitra:</strong> Dukungan promosi</li>
+            <li><strong>Mitra:</strong> Dashboard analitik</li>
+          </ul>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center gap-2 text-amber-600 font-bold text-sm">
+            <i class="fa-solid fa-bullhorn"></i>
+            <h3>Channels</h3>
+          </div>
+          <ul class="text-xs text-slate-700 space-y-1.5 list-disc pl-4">
+            <li>Website Platform KostBantu</li>
+            <li>TikTok &amp; Instagram</li>
+            <li>Pemilik Kost / Mitra</li>
+            <li>Event &amp; organisasi kampus</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 5. Customer Segments -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <div class="flex items-center gap-2 text-pink-600 font-bold text-sm">
+          <i class="fa-solid fa-users"></i>
+          <h3>Customer Segments</h3>
+        </div>
+        <ul class="text-xs text-slate-700 space-y-2 list-disc pl-4">
+          <li>Gen Z (15–28 tahun)</li>
+          <li>Gen Milenial (29–45 tahun)</li>
+          <li>Mahasiswa</li>
+          <li>Pekerja</li>
+          <li>Anak Kost</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Bottom Row: Cost Structure & Revenue Streams -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 text-slate-900 font-bold text-sm">
+          <i class="fa-solid fa-file-invoice-dollar text-amber-600 text-lg"></i>
+          <span>Cost Structure</span>
+        </div>
+        <p class="text-xs sm:text-sm font-semibold text-slate-700">Development • Marketing • Server &amp; Infrastruktur</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 text-slate-900 font-bold text-sm">
+          <i class="fa-solid fa-sack-dollar text-emerald-600 text-lg"></i>
+          <span>Revenue Streams</span>
+        </div>
+        <p class="text-xs sm:text-sm font-semibold text-slate-700">Model Langganan (Subscriptions) • Iklan Berbayar (B2B Advertising)</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: DETAIL KOST, FASILITAS TRANSPARAN & SISTEM ULASAN / RATING     -->
+  <!-- ===================================================================== -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 animate-fadeIn">
+      <!-- Modal Header Image -->
+      <div class="relative h-56 sm:h-64 bg-slate-200">
+        <img id="modal-img" src="" alt="Foto Kost" class="w-full h-full object-cover" />
+        <button onclick="closeModal('detail-modal')" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-slate-900/75 text-white hover:bg-slate-900 flex items-center justify-center transition-colors">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+        <div id="modal-badges" class="absolute bottom-4 left-4 flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Modal Content -->
+      <div class="p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-100 pb-5">
+          <div>
+            <h3 id="modal-title" class="text-2xl font-extrabold text-slate-900">Nama Kost</h3>
+            <p id="modal-address" class="text-sm text-slate-600 mt-1"></p>
+          </div>
+          <div class="sm:text-right">
+            <p id="modal-price" class="text-2xl font-extrabold text-emerald-600">Rp 850.000<span class="text-xs font-normal text-slate-500">/bulan</span></p>
+            <p id="modal-rooms" class="text-xs font-bold text-amber-600 mt-1">Tersisa 2 kamar</p>
+          </div>
+        </div>
+
+        <!-- Fasilitas -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Fasilitas Kamar &amp; Bersama</h4>
+          <div id="modal-facilities" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Deskripsi -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Deskripsi Hunian</h4>
+          <p id="modal-desc" class="text-sm text-slate-700 leading-relaxed"></p>
+        </div>
+
+        <!-- Sistem Ulasan & Rating Penghuni -->
+        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-4">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-base text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-star text-amber-500"></i> Ulasan &amp; Rating Penghuni (<span id="modal-review-count">0</span>)
+            </h4>
+            <span id="modal-avg-rating" class="px-3 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-extrabold">4.9 / 5.0</span>
+          </div>
+
+          <!-- List of Reviews -->
+          <div id="modal-reviews-list" class="space-y-3 max-h-48 overflow-y-auto pr-1"></div>
+
+          <!-- Add New Review Form -->
+          <form onsubmit="submitReview(event)" class="pt-3 border-t border-slate-200 space-y-3">
+            <p class="text-xs font-bold text-slate-700">Tulis Ulasan Pengalaman Anda:</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="rev-author" type="text" required placeholder="Nama / Jurusan" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <select id="rev-rating" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="5">★★★★★ (5.0) Sangat Puas</option>
+                <option value="4">★★★★☆ (4.0) Nyaman</option>
+                <option value="3">★★★☆☆ (3.0) Cukup</option>
+              </select>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">
+                Kirim Ulasan
+              </button>
+            </div>
+            <input id="rev-comment" type="text" required placeholder="Ceritakan kebersihan, WiFi, atau keramahan pemilik kost..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </form>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <button onclick="contactOwner()" class="flex-1 py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition-colors">
+            <i class="fa-brands fa-whatsapp text-lg"></i> Hubungi Pemilik Kost
+          </button>
+          <button id="modal-fav-btn" onclick="toggleFavoriteFromModal()" class="py-3.5 px-5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-800 font-bold text-sm flex items-center justify-center gap-2 transition-colors">
+            <i class="fa-regular fa-heart"></i> Simpan Favorit
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: FAVORIT TERSIMPAN -->
+  <div id="fav-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-lg text-slate-900"><i class="fa-solid fa-heart text-rose-500 mr-2"></i>Kost Favorit Anda</h3>
+        <button onclick="closeModal('fav-modal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div id="fav-list-container" class="space-y-3 max-h-80 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div class="md:col-span-2 space-y-3">
+          <div class="flex items-center gap-2.5 text-white">
+            <div class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center">
+              <i class="fa-solid fa-house-chimney-user text-sm"></i>
+            </div>
+            <span class="font-display font-extrabold text-xl">Kost<span class="text-emerald-400">Bantu</span></span>
+          </div>
+          <p class="text-sm text-slate-400 max-w-md leading-relaxed">
+            Platform digital pencarian kost sesuai lokasi, fasilitas, dan budget di sekitar kampus. Mendukung ekosistem hunian mahasiswa yang transparan dan terverifikasi.
+          </p>
+          <p class="text-xs text-slate-500 pt-1">
+            Kelompok 2 Model Bisnis Digital • Tino Rifki Andrian Laksmana (242410102003) &amp; Afarel Fitriano Aditya Putra (242410102092)
+          </p>
+        </div>
+
+        <div class="space-y-2.5">
+          <h4 class="text-white font-bold text-sm">Navigasi Platform</h4>
+          <ul class="text-xs space-y-2">
+            <li><button onclick="switchTab('pencari')" class="hover:text-emerald-400 transition-colors">Cari Kost Kampus</button></li>
+            <li><button onclick="switchTab('mitra')" class="hover:text-emerald-400 transition-colors">Dashboard Mitra Pro</button></li>
+            <li><button onclick="switchTab('bmc')" class="hover:text-emerald-400 transition-colors">Business Model Canvas</button></li>
+          </ul>
+        </div>
+
+        <div class="space-y-2.5">
+          <h4 class="text-white font-bold text-sm">Channels &amp; Komunitas</h4>
+          <ul class="text-xs space-y-2">
+            <li class="flex items-center gap-2"><i class="fa-brands fa-tiktok text-emerald-400"></i> @kostbantu.id</li>
+            <li class="flex items-center gap-2"><i class="fa-brands fa-instagram text-emerald-400"></i> @kostbantu.kampus</li>
+            <li class="flex items-center gap-2"><i class="fa-solid fa-users text-emerald-400"></i> Event &amp; Organisasi Mahasiswa</li>
+          </ul>
+        </div>
+      </div>
+      <div class="border-t border-slate-800 mt-8 pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 gap-2">
+        <p>&copy; 2026 KostBantu — Kelompok 2 Model Bisnis Digital. Siap Hosting di Vercel.</p>
+        <p>Dibangun dengan arsitektur Single-File Modern Web.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JAVASCRIPT APPLICATION LOGIC -->
+  <script>
+    // 1. INITIAL MOCK DATABASE (Kost sekitar kampus dengan status Mitra Pro & Ulasan)
+    let kostDatabase = [
+      {
+        id: 1,
+        name: "Kost Putri Griya Kalimantan Pro",
+        area: "Kalimantan",
+        address: "Jl. Kalimantan No. 42, Lingkungan Kampus",
+        gender: "Putri",
+        price: 850000,
+        distance: 250,
+        isPro: true,
+        roomsLeft: 2,
+        image: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80",
+        facilities: ["WiFi Kencang", "KM Dalam", "Parkir Motor", "Dapur Bersama"],
+        description: "Hunian putri eksklusif yang sangat dekat dengan gerbang utama kampus. Lingkungan tenang untuk belajar, keamanan CCTV 24 jam, serta fasilitas WiFi 100 Mbps.",
+        reviews: [
+          { author: "Nabila (Ilmu Komputer)", rating: 5, comment: "Dekat banget jalan kaki ke kampus cuma 3 menit, ibu kost ramah dan WiFi lancar!" },
+          { author: "Rani (FKIP)", rating: 5, comment: "Kamar mandi dalam bersih, air lancar, sesuai banget sama foto di KostBantu." }
+        ]
+      },
+      {
+        id: 2,
+        name: "Kost Putra Eksekutif Mastrip",
+        area: "Mastrip",
+        address: "Jl. Mastrip Gg. IV No. 18, Area Kampus",
+        gender: "Putra",
+        price: 1100000,
+        distance: 450,
+        isPro: true,
+        roomsLeft: 1,
+        image: "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=800&q=80",
+        facilities: ["WiFi Kencang", "KM Dalam", "AC", "Parkir Motor"],
+        description: "Kost putra modern dengan fasilitas AC dan kamar mandi dalam. Akses kunci 24 jam khusus penghuni serta parkiran motor beratap kanopi luas.",
+        reviews: [
+          { author: "Dimas (Teknik)", rating: 5, comment: "AC dingin, parkir motor aman ada kanopi, cocok buat yang sering ngerjain project malam." }
+        ]
+      },
+      {
+        id: 3,
+        name: "Kost Melati Jawa Residence",
+        area: "Jawa",
+        address: "Jl. Jawa II No. 11, Sekitar Kampus",
+        gender: "Putri",
+        price: 650000,
+        distance: 600,
+        isPro: false,
+        roomsLeft: 3,
+        image: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80",
+        facilities: ["WiFi Kencang", "Dapur Bersama", "Parkir Motor"],
+        description: "Kost hemat ramah kantong mahasiswa di kawasan kuliner Jl. Jawa. Dekat warung makan murah, laundry, dan minimarket.",
+        reviews: [
+          { author: "Salsa (FEB)", rating: 4, comment: "Harga mahasiswa banget, cari makan gampang karena di Jl. Jawa." }
+        ]
+      },
+      {
+        id: 4,
+        name: "Kost Mahasiswa Sumatra Hub Pro",
+        area: "Sumatra",
+        address: "Jl. Sumatra No. 88, Area Kampus",
+        gender: "Campur",
+        price: 950000,
+        distance: 350,
+        isPro: true,
+        roomsLeft: 2,
+        image: "https://images.unsplash.com/photo-1554995207-c18c203602cb?auto=format&fit=crop&w=800&q=80",
+        facilities: ["WiFi Kencang", "KM Dalam", "Dapur Bersama", "Parkir Motor"],
+        description: "Co-living mahasiswa & pekerja muda dengan ruang komunal nyaman untuk diskusi kelompok. Bangunan terpisah antara blok putra dan putri.",
+        reviews: [
+          { author: "Fajar (FISIP)", rating: 5, comment: "Ada ruang diskusinya, WiFi kencang buat meeting online." },
+          { author: "Aulia (Farmasi)", rating: 5, comment: "Verified badge-nya beneran akurat, fasilitas lengkap." }
+        ]
+      },
+      {
+        id: 5,
+        name: "Kost Putra Harmoni Mastrip",
+        area: "Mastrip",
+        address: "Jl. Mastrip Timur No. 55",
+        gender: "Putra",
+        price: 550000,
+        distance: 850,
+        isPro: false,
+        roomsLeft: 4,
+        image: "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=800&q=80",
+        facilities: ["WiFi Kencang", "Parkir Motor"],
+        description: "Pilihan kost ekonomis untuk mahasiswa baru. Biaya listrik dan air sudah termasuk dalam sewa bulanan.",
+        reviews: [
+          { author: "Rizky (Fasilkom)", rating: 4, comment: "Murah meriah dan bebas biaya listrik tambahan." }
+        ]
+      },
+      {
+        id: 6,
+        name: "Kost Nusantara Jawa Pro",
+        area: "Jawa",
+        address: "Jl. Jawa VII No. 29, Area Kampus",
+        gender: "Campur",
+        price: 1250000,
+        distance: 500,
+        isPro: true,
+        roomsLeft: 1,
+        image: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80",
+        facilities: ["WiFi Kencang", "KM Dalam", "AC", "Dapur Bersama", "Parkir Motor"],
+        description: "Kamar tipe studio lengkap dengan meja belajar ergonomis, lemari besar, AC, dan water heater. Cocok untuk mahasiswa tingkat akhir maupun pekerja.",
+        reviews: [
+          { author: "Kevin (Hukum)", rating: 5, comment: "Nyaman banget buat skripsian, tenang dan bersih." }
+        ]
+      }
+    ];
+
+    // State Variables
+    let selectedGender = 'Semua';
+    let favoriteIds = [1];
+    let activeModalKostId = null;
+    let currentMitraTier = 'pro';
+
+    // Helper: Format Rupiah
+    function formatRupiah(num) {
+      return 'Rp ' + num.toLocaleString('id-ID');
+    }
+
+    // Helper: Calculate Average Rating
+    function getAvgRating(reviews) {
+      if (!reviews || reviews.length === 0) return "4.8";
+      const sum = reviews.reduce((acc, r) => acc + r.rating, 0);
+      return (sum / reviews.length).toFixed(1);
+    }
+
+    // Helper: Show Custom Toast Message (No alert())
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'success' ? 'bg-slate-900 border-emerald-500 text-white' : 'bg-amber-500 border-amber-600 text-slate-950';
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border-l-4 shadow-xl text-xs sm:text-sm font-semibold transition-all transform translate-y-0 ${bgClass}`;
+      toast.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // Navigation Tab Switcher
+    function switchTab(tabName) {
+      const views = ['pencari', 'mitra', 'bmc'];
+      views.forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tabName);
+        const navBtn = document.getElementById(`nav-${v}`);
+        const mobBtn = document.getElementById(`mob-nav-${v}`);
+        if (navBtn) {
+          if (v === tabName) {
+            navBtn.className = 'nav-tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm';
+          } else {
+            navBtn.className = 'nav-tab-btn px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all';
+          }
+        }
+        if (mobBtn) {
+          if (v === tabName) {
+            mobBtn.className = 'flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-emerald-600 text-white text-center whitespace-nowrap';
+          } else {
+            mobBtn.className = 'flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 text-center whitespace-nowrap';
+          }
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Filter Controls
+    function setGenderFilter(gender) {
+      selectedGender = gender;
+      document.querySelectorAll('.gender-btn').forEach(btn => {
+        if (btn.textContent.trim() === gender) {
+          btn.className = 'gender-btn py-2 px-3 rounded-xl text-xs font-bold border border-emerald-600 bg-emerald-50 text-emerald-700 transition-all';
+        } else {
+          btn.className = 'gender-btn py-2 px-3 rounded-xl text-xs font-semibold border border-slate-200 text-slate-600 hover:bg-slate-50 transition-all';
+        }
+      });
+      applyFilters();
+    }
+
+    function updateBudgetLabel(val) {
+      document.getElementById('budget-label').textContent = formatRupiah(parseInt(val));
+    }
+
+    function resetFilters() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('area-select').value = 'Semua';
+      document.getElementById('filter-verified').checked = false;
+      document.getElementById('budget-slider').value = 1500000;
+      updateBudgetLabel(1500000);
+      document.querySelectorAll('.facility-checkbox').forEach(cb => cb.checked = false);
+      document.getElementById('sort-select').value = 'rekomendasi';
+      setGenderFilter('Semua');
+    }
+
+    // Main Recommendation & Filter Engine
+    function applyFilters() {
+      const query = document.getElementById('search-input').value.toLowerCase().trim();
+      const area = document.getElementById('area-select').value;
+      const onlyVerified = document.getElementById('filter-verified').checked;
+      const maxBudget = parseInt(document.getElementById('budget-slider').value);
+      const sortBy = document.getElementById('sort-select').value;
+      const checkedFacilities = Array.from(document.querySelectorAll('.facility-checkbox:checked')).map(cb => cb.value);
+
+      let filtered = kostDatabase.filter(kost => {
+        const matchQuery = !query || kost.name.toLowerCase().includes(query) || kost.address.toLowerCase().includes(query);
+        const matchArea = area === 'Semua' || kost.area === area;
+        const matchGender = selectedGender === 'Semua' || kost.gender === selectedGender;
+        const matchVerified = !onlyVerified || kost.isPro;
+        const matchBudget = kost.price <= maxBudget;
+        const matchFacilities = checkedFacilities.every(f => kost.facilities.includes(f));
+        return matchQuery && matchArea && matchGender && matchVerified && matchBudget && matchFacilities;
+      });
+
+      // Sorting Algorithm
+      filtered.sort((a, b) => {
+        if (sortBy === 'rekomendasi') {
+          // Spotlight Pro first, then highest rating
+          if (a.isPro !== b.isPro) return b.isPro - a.isPro;
+          return parseFloat(getAvgRating(b.reviews)) - parseFloat(getAvgRating(a.reviews));
+        }
+        if (sortBy === 'harga-asc') return a.price - b.price;
+        if (sortBy === 'rating-desc') return parseFloat(getAvgRating(b.reviews)) - parseFloat(getAvgRating(a.reviews));
+        if (sortBy === 'jarak-asc') return a.distance - b.distance;
+        return 0;
+      });
+
+      renderKostGrid(filtered);
+    }
+
+    // Render Kost Cards
+    function renderKostGrid(list) {
+      const grid = document.getElementById('kost-grid');
+      const emptyState = document.getElementById('empty-state');
+      document.getElementById('result-count').textContent = list.length;
+
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = list.map(kost => {
+        const avgRating = getAvgRating(kost.reviews);
+        const isFav = favoriteIds.includes(kost.id);
+        const genderColor = kost.gender === 'Putri' ? 'bg-pink-50 text-pink-700 border-pink-200' : kost.gender === 'Putra' ? 'bg-sky-50 text-sky-700 border-sky-200' : 'bg-purple-50 text-purple-700 border-purple-200';
+
+        return `
+          <article class="group bg-white rounded-2xl border ${kost.isPro ? 'border-amber-300 ring-1 ring-amber-200/60' : 'border-slate-200'} overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
+            <div>
+              <!-- Image & Badges -->
+              <div class="relative h-48 bg-slate-100 overflow-hidden cursor-pointer" onclick="openKostDetail(${kost.id})">
+                <img src="${kost.image}" onerror="this.src='https://placehold.co/800x450/0f172a/10b981?text=${encodeURIComponent(kost.name)}'" alt="${kost.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                  ${kost.isPro ? `
+                    <span class="px-2.5 py-1 rounded-lg bg-slate-900/90 text-amber-400 text-[11px] font-extrabold flex items-center gap-1 shadow">
+                      <i class="fa-solid fa-crown"></i> Spotlight Pro
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold flex items-center gap-1 shadow">
+                      <i class="fa-solid fa-circle-check"></i> Verified
+                    </span>
+                  ` : ''}
+                </div>
+                <button onclick="event.stopPropagation(); toggleFavorite(${kost.id})" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-slate-700 flex items-center justify-center shadow transition-colors">
+                  <i class="${isFav ? 'fa-solid fa-heart text-rose-500' : 'fa-regular fa-heart'}"></i>
+                </button>
+                <div class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-slate-900/80 backdrop-blur-sm text-white text-xs font-semibold">
+                  <i class="fa-solid fa-person-walking text-emerald-400 mr-1"></i> ${kost.distance}m ke Kampus
+                </div>
+              </div>
+
+              <!-- Card Body -->
+              <div class="p-5 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md border text-[11px] font-bold ${genderColor}">Kost ${kost.gender}</span>
+                  <span class="text-xs font-bold text-slate-700 flex items-center gap-1">
+                    <i class="fa-solid fa-star text-amber-400"></i> ${avgRating} <span class="text-slate-400 font-normal">(${kost.reviews.length} ulasan)</span>
+                  </span>
+                </div>
+
+                <div>
+                  <h3 onclick="openKostDetail(${kost.id})" class="font-bold text-lg text-slate-900 group-hover:text-emerald-700 transition-colors cursor-pointer line-clamp-1">${kost.name}</h3>
+                  <p class="text-xs text-slate-500 mt-0.5 line-clamp-1"><i class="fa-solid fa-location-dot text-emerald-600 mr-1"></i>${kost.address}</p>
+                </div>
+
+                <!-- Facilities Tags -->
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                  ${kost.facilities.slice(0, 3).map(f => `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-medium">${f}</span>`).join('')}
+                  ${kost.facilities.length > 3 ? `<span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-500 text-[11px] font-medium">+${kost.facilities.length - 3}</span>` : ''}
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Footer -->
+            <div class="px-5 py-4 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between gap-3">
+              <div>
+                <p class="text-[11px] text-slate-500 font-medium">Mulai dari</p>
+                <p class="text-lg font-extrabold text-emerald-700">${formatRupiah(kost.price)}<span class="text-xs font-normal text-slate-500">/bln</span></p>
+              </div>
+              <button onclick="openKostDetail(${kost.id})" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-xs font-bold transition-colors">
+                Detail &amp; Ulasan
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Detail Modal & Review System
+    function openKostDetail(id) {
+      const kost = kostDatabase.find(k => k.id === id);
+      if (!kost) return;
+      activeModalKostId = id;
+
+      document.getElementById('modal-img').src = kost.image;
+      document.getElementById('modal-title').textContent = kost.name;
+      document.getElementById('modal-address').innerHTML = `<i class="fa-solid fa-location-dot text-emerald-600 mr-1.5"></i>${kost.address} (${kost.distance}m dari kampus)`;
+      document.getElementById('modal-price').innerHTML = `${formatRupiah(kost.price)}<span class="text-xs font-normal text-slate-500">/bulan</span>`;
+      document.getElementById('modal-rooms').textContent = `Tersisa ${kost.roomsLeft} kamar kosong`;
+      document.getElementById('modal-desc').textContent = kost.description;
+
+      // Badges
+      const badgeHTML = `
+        <span class="px-3 py-1 rounded-lg bg-slate-900/90 text-white text-xs font-bold">Kost ${kost.gender}</span>
+        ${kost.isPro ? `<span class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold"><i class="fa-solid fa-circle-check mr-1"></i>Verified Mitra Pro</span>` : ''}
+      `;
+      document.getElementById('modal-badges').innerHTML = badgeHTML;
+
+      // Facilities
+      document.getElementById('modal-facilities').innerHTML = kost.facilities.map(f => `
+        <span class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-1.5">
+          <i class="fa-solid fa-check text-emerald-600"></i> ${f}
+        </span>
+      `).join('');
+
+      renderModalReviews(kost);
+      updateModalFavButton();
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function renderModalReviews(kost) {
+      document.getElementById('modal-review-count').textContent = kost.reviews.length;
+      document.getElementById('modal-avg-rating').textContent = `${getAvgRating(kost.reviews)} / 5.0`;
+      const listEl = document.getElementById('modal-reviews-list');
+      listEl.innerHTML = kost.reviews.map(r => `
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-900">${r.author}</span>
+            <span class="text-xs font-bold text-amber-500">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">${r.comment}</p>
+        </div>
+      `).join('');
+    }
+
+    function submitReview(e) {
+      e.preventDefault();
+      const kost = kostDatabase.find(k => k.id === activeModalKostId);
+      if (!kost) return;
+
+      const author = document.getElementById('rev-author').value.trim();
+      const rating = parseInt(document.getElementById('rev-rating').value);
+      const comment = document.getElementById('rev-comment').value.trim();
+
+      kost.reviews.unshift({ author, rating, comment });
+      renderModalReviews(kost);
+      applyFilters();
+
+      document.getElementById('rev-author').value = '';
+      document.getElementById('rev-comment').value = '';
+      showToast('Ulasan Anda berhasil ditambahkan ke profil kost!');
+    }
+
+    function contactOwner() {
+      const kost = kostDatabase.find(k => k.id === activeModalKostId);
+      showToast(`Menghubungkan ke WhatsApp Pemilik ${kost ? kost.name : 'Kost'}...`);
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.add('hidden');
+    }
+
+    // Favorites Logic
+    function toggleFavorite(id) {
+      const idx = favoriteIds.indexOf(id);
+      if (idx === -1) {
+        favoriteIds.push(id);
+        showToast('Kost ditambahkan ke daftar favorit.');
+      } else {
+        favoriteIds.splice(idx, 1);
+        showToast('Kost dihapus dari daftar favorit.');
+      }
+      updateFavBadge();
+      applyFilters();
+      if (activeModalKostId === id) updateModalFavButton();
+    }
+
+    function toggleFavoriteFromModal() {
+      if (activeModalKostId) toggleFavorite(activeModalKostId);
+    }
+
+    function updateModalFavButton() {
+      const btn = document.getElementById('modal-fav-btn');
+      const isFav = favoriteIds.includes(activeModalKostId);
+      btn.innerHTML = isFav
+        ? `<i class="fa-solid fa-heart text-rose-500"></i> Tersimpan di Favorit`
+        : `<i class="fa-regular fa-heart"></i> Simpan Favorit`;
+    }
+
+    function updateFavBadge() {
+      const badge = document.getElementById('fav-badge');
+      badge.textContent = favoriteIds.length;
+      badge.classList.toggle('hidden', favoriteIds.length === 0);
+    }
+
+    function openFavoriteModal() {
+      const container = document.getElementById('fav-list-container');
+      const favKosts = kostDatabase.filter(k => favoriteIds.includes(k.id));
+      if (favKosts.length === 0) {
+        container.innerHTML = `<p class="text-sm text-slate-500 text-center py-6">Belum ada kost yang disimpan.</p>`;
+      } else {
+        container.innerHTML = favKosts.map(k => `
+          <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200">
+            <div>
+              <p class="font-bold text-sm text-slate-900">${k.name}</p>
+              <p class="text-xs text-emerald-700 font-bold">${formatRupiah(k.price)}/bln • ${k.distance}m</p>
+            </div>
+            <button onclick="closeModal('fav-modal'); openKostDetail(${k.id})" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">Lihat</button>
+          </div>
+        `).join('');
+      }
+      document.getElementById('fav-modal').classList.remove('hidden');
+    }
+
+    // Dashboard Mitra Pro Simulator
+    function setMitraTier(tier) {
+      currentMitraTier = tier;
+      const btnReg = document.getElementById('btn-tier-reguler');
+      const btnPro = document.getElementById('btn-tier-pro');
+      const desc = document.getElementById('tier-status-desc');
+      const barsEl = document.getElementById('analytics-bars');
+
+      if (tier === 'pro') {
+        btnPro.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 shadow-md transition-all';
+        btnReg.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold bg-slate-700 text-slate-300 transition-all';
+        desc.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i> Aktif: Verified Badge + Spotlight Posisi Teratas + Analitik Mendalam';
+        desc.className = 'text-xs text-emerald-400 font-medium';
+
+        document.getElementById('kpi-views').textContent = '1.482';
+        document.getElementById('kpi-views-sub').textContent = '+240% berkat Spotlight Pro';
+        document.getElementById('kpi-clicks').textContent = '94';
+        document.getElementById('kpi-clicks-sub').textContent = 'Konversi calon penghuni 6,3%';
+        document.getElementById('kpi-rank').textContent = '#1 Teratas';
+        document.getElementById('kpi-badge').textContent = 'Verified Pro';
+
+        const proData = [165, 190, 210, 185, 240, 260, 232];
+        barsEl.innerHTML = proData.map(val => {
+          const pct = Math.round((val / 280) * 100);
+          return `
+            <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+              <span class="text-[11px] font-bold text-emerald-700">${val}</span>
+              <div style="height:${pct}%" class="w-full max-w-[36px] rounded-t-lg bg-gradient-to-t from-emerald-600 to-amber-400 transition-all duration-500"></div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        btnReg.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-md transition-all';
+        btnPro.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold bg-slate-700 text-slate-300 transition-all';
+        desc.innerHTML = '<i class="fa-solid fa-circle-info mr-1"></i> Akun Reguler: Tampilan standar tanpa Spotlight & Verified Badge';
+        desc.className = 'text-xs text-amber-300 font-medium';
+
+        document.getElementById('kpi-views').textContent = '435';
+        document.getElementById('kpi-views-sub').textContent = 'Trafik organik standar';
+        document.getElementById('kpi-clicks').textContent = '18';
+        document.getElementById('kpi-clicks-sub').textContent = 'Konversi calon penghuni 4,1%';
+        document.getElementById('kpi-rank').textContent = '#14 Reguler';
+        document.getElementById('kpi-badge').textContent = 'Belum Verified';
+
+        const regData = [52, 60, 58, 64, 70, 68, 63];
+        barsEl.innerHTML = regData.map(val => {
+          const pct = Math.round((val / 280) * 100);
+          return `
+            <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+              <span class="text-[11px] font-bold text-slate-500">${val}</span>
+              <div style="height:${pct}%" class="w-full max-w-[36px] rounded-t-lg bg-slate-300 transition-all duration-500"></div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // Add New Kost Property Live
+    function handleAddKost(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-kost-name').value.trim();
+      const area = document.getElementById('new-kost-area').value;
+      const gender = document.getElementById('new-kost-gender').value;
+      const price = parseInt(document.getElementById('new-kost-price').value);
+      const distance = parseInt(document.getElementById('new-kost-distance').value);
+      const isPro = document.getElementById('new-kost-pro').checked;
+
+      const newEntry = {
+        id: Date.now(),
+        name,
+        area,
+        address: `Jl. ${area} Baru, Sekitar Kampus`,
+        gender,
+        price,
+        distance,
+        isPro,
+        roomsLeft: 3,
+        image: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80",
+        facilities: ["WiFi Kencang", "KM Dalam", "Parkir Motor"],
+        description: `Hunian baru terdaftar melalui Portal Mitra KostBantu di area Jl. ${area}. Siap huni dengan harga transparan.`,
+        reviews: [
+          { author: "Tim Verifikasi KostBantu", rating: 5, comment: "Properti telah didaftarkan dan siap menerima mahasiswa." }
+        ]
+      };
+
+      kostDatabase.unshift(newEntry);
+      document.getElementById('new-kost-name').value = '';
+      applyFilters();
+      switchTab('pencari');
+      showToast(`"${name}" berhasil dipublikasikan ke katalog KostBantu!`);
+    }
+
+    // Initialize App on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      updateFavBadge();
+      applyFilters();
+      setMitraTier('pro');
+    });
+  </script>
+</body>
+</html>
